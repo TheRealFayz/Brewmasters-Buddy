@@ -104,6 +104,7 @@ frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetClampedToScreen(true)
+frame:Hide() -- shown once we know the challenge is active
 
 local icon = frame:CreateTexture(nil, "ARTWORK")
 icon:SetWidth(30)
@@ -205,6 +206,47 @@ end
 -- State changes
 ----------------------------------------------------------------------
 
+----------------------------------------------------------------------
+-- Challenge detection
+----------------------------------------------------------------------
+
+-- OctoWoW gives each active challenge to the player as a spell in the
+-- spellbook, so the addon only runs when this spell is known.
+local CHALLENGE_SPELL = "Path of the Brewmaster"
+local active = false
+local announced = false
+
+local function HasChallenge()
+  for tab = 1, GetNumSpellTabs() do
+    local _, _, offset, numSpells = GetSpellTabInfo(tab)
+    for i = 1, numSpells do
+      if GetSpellName(offset + i, "spell") == CHALLENGE_SPELL then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function UpdateActive()
+  if not db then return end
+  local wasActive = active
+  active = HasChallenge()
+  if active then
+    if not db.hidden then frame:Show() end
+    if not wasActive and announced then
+      Print("Path of the Brewmaster detected. Tracking is on.")
+    end
+  else
+    frame:Hide()
+    warn:Hide()
+    if wasActive then
+      Print("Path of the Brewmaster is no longer active. Tracking is off.")
+    end
+  end
+  announced = true
+end
+
 local function SetLevel(new)
   local old = level
   level = new
@@ -234,6 +276,9 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("VARIABLES_LOADED")
 ev:RegisterEvent("CHAT_MSG_SYSTEM")
 ev:RegisterEvent("PLAYER_REGEN_DISABLED")
+ev:RegisterEvent("PLAYER_ENTERING_WORLD")
+ev:RegisterEvent("SPELLS_CHANGED")
+ev:RegisterEvent("LEARNED_SPELL_IN_TAB")
 
 ev:SetScript("OnEvent", function()
   if event == "VARIABLES_LOADED" then
@@ -251,10 +296,12 @@ ev:SetScript("OnEvent", function()
     -- and show the last known level until a new message arrives.
     level = UNKNOWN
     UpdateDisplay()
-    if db.hidden then frame:Hide() end
+
+  elseif event == "PLAYER_ENTERING_WORLD" or event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_TAB" then
+    UpdateActive()
 
   elseif event == "CHAT_MSG_SYSTEM" then
-    if not db then return end
+    if not db or not active then return end
     local new = ParseMessage(arg1)
     if db.debug and arg1 then
       local m = string.lower(arg1)
@@ -265,7 +312,7 @@ ev:SetScript("OnEvent", function()
     if new then SetLevel(new) end
 
   elseif event == "PLAYER_REGEN_DISABLED" then
-    if db and db.combatWarn and level ~= SMASHED then
+    if db and active and db.combatWarn and level ~= SMASHED then
       ShowWarning("NOT SMASHED - NO XP!", "You entered combat while " .. LEVEL_NAME[level] .. ".")
     end
   end
@@ -273,7 +320,7 @@ end)
 
 -- Repeating reminder while not smashed (only once we actually know the level).
 ev:SetScript("OnUpdate", function()
-  if not db or db.remind == 0 then return end
+  if not db or not active or db.remind == 0 then return end
   if level == SMASHED or level == UNKNOWN then return end
   if GetTime() - lastRemind >= db.remind then
     lastRemind = GetTime()
@@ -297,7 +344,7 @@ SlashCmdList["BREWBUDDY"] = function(msg)
     db.locked = not db.locked
     Print("Frame " .. (db.locked and "locked" or "unlocked") .. ".")
   elseif cmd == "show" then
-    db.hidden = nil; frame:Show()
+    db.hidden = nil; if active then frame:Show() end
   elseif cmd == "hide" then
     db.hidden = true; frame:Hide()
   elseif cmd == "reset" then
@@ -332,7 +379,11 @@ SlashCmdList["BREWBUDDY"] = function(msg)
     db.debug = not db.debug
     Print("Debug " .. OnOff(db.debug) .. " (prints drunk-related system messages)")
   else
-    Print("Current: " .. LEVEL_NAME[level])
+    if active then
+      Print("Current: " .. LEVEL_NAME[level])
+    else
+      Print("Path of the Brewmaster is not active on this character, so tracking is off.")
+    end
     Print("/bb lock - lock/unlock the indicator")
     Print("/bb show | hide | reset - indicator visibility/position")
     Print("/bb sound - toggle alert sounds (" .. OnOff(db.sound) .. ")")

@@ -6,6 +6,7 @@ Brewmaster's Buddy keeps track of how drunk you are and lets you know the moment
 
 ## Features
 
+- **Challenge aware** – only runs on characters doing the Path of the Brewmaster challenge. On any other character it stays hidden and silent.
 - **Status indicator** – a small movable box showing your current drunk level: Sober, Tipsy, Drunk or Completely Smashed, colored from red to green. Anything below Completely Smashed is marked **NO XP**.
 - **Sobering alert** – when you drop out of Completely Smashed, a large pulsing warning appears in the middle of your screen and a sound plays.
 - **Smashed sound** – a sound plays when you reach Completely Smashed.
@@ -53,6 +54,8 @@ Use `/bb` or `/brewbuddy`.
 | `/bb debug` | Print drunk-related system messages to chat |
 
 ## How it works
+
+OctoWoW adds each active challenge to your spellbook. Brewmaster's Buddy checks for the **Path of the Brewmaster** spell when you log in and whenever your spells change, and only turns on when it finds it.
 
 The game prints a system message whenever your drunk level changes ("You feel tipsy", "You feel completely smashed", "You feel sober again" and so on). Brewmaster's Buddy listens for those messages and updates your status.
 
