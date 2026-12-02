@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="BREWBUDDY_DRINK" header="BREWBUDDY">
+    BrewmastersBuddy_DrinkBest()
+  </Binding>
+</Bindings>
