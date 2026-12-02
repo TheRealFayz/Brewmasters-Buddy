@@ -183,7 +183,7 @@ warn:SetScript("OnUpdate", function()
   end
 end)
 
-local SOUND_DIR = "Interface\\AddOns\\Brewmasters Buddy\\Sounds\\"
+local SOUND_DIR = "Interface\\AddOns\\Brewmasters-Buddy\\Sounds\\"
 local SOUND_SOBER = SOUND_DIR .. "Sober.mp3"   -- dropped out of Completely Smashed
 local SOUND_DRUNK = SOUND_DIR .. "Drunk.mp3"   -- reached Completely Smashed
 
