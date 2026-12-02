@@ -1,7 +1,6 @@
 -- Brewmaster's Buddy: a drunk tracker for OctoWoW's "Path of the Brewmaster" challenge.
 -- WoW 1.12 / Lua 5.0. Uses globals event/arg1 in handlers, table.getn, string.find.
 
-local ADDON = "BrewmastersBuddy"
 local SOBER, TIPSY, DRUNK, SMASHED, UNKNOWN = 0, 1, 2, 3, -1
 
 local LEVEL_NAME = {
@@ -183,7 +182,7 @@ warn:SetScript("OnUpdate", function()
   end
 end)
 
-local SOUND_DIR = "Interface\\AddOns\\Brewmasters-Buddy\\Sounds\\"
+local SOUND_DIR = "Interface\\AddOns\\Brewmasters Buddy\\Sounds\\"
 local SOUND_SOBER = SOUND_DIR .. "Sober.mp3"   -- dropped out of Completely Smashed
 local SOUND_DRUNK = SOUND_DIR .. "Drunk.mp3"   -- reached Completely Smashed
 
