@@ -14,20 +14,21 @@ Brewmaster's Buddy keeps track of how drunk you are and lets you know the moment
 
 ## Installation
 
-**With the OctoWoW launcher:** add this repository's URL in the launcher's addon manager. It installs the `Brewmasters Buddy` folder for you.
+**With the OctoWoW launcher:** add this repository's URL in the launcher's addon manager. It installs the `Brewmasters-Buddy` folder for you.
 
 **By hand:**
 
 1. Download this repository (green **Code** button, then **Download ZIP**).
-2. Open the ZIP and copy the **`Brewmasters Buddy`** folder inside it into `World of Warcraft\Interface\AddOns\`.
-3. Restart the game and make sure the addon is enabled on the AddOns screen at character select.
+2. Extract it into `World of Warcraft\Interface\AddOns\`.
+3. Rename the extracted folder from `Brewmasters-Buddy-main` to **`Brewmasters-Buddy`** (it must match the `.toc` file name).
+4. Restart the game and make sure the addon is enabled on the AddOns screen at character select.
 
 Your folder should look like this:
 
 ```
-Interface\AddOns\Brewmasters Buddy\
-    Brewmasters Buddy.toc
-    Brewmasters Buddy.lua
+Interface\AddOns\Brewmasters-Buddy\
+    Brewmasters-Buddy.toc
+    Brewmasters-Buddy.lua
     Sounds\
         Drunk.mp3
         Sober.mp3
