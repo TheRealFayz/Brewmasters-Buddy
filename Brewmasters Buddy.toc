@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: Brewmaster's Buddy
+## Notes: Tracks how drunk you are and warns you the moment you are no longer Completely Smashed.
+## Author: Justin
+## SavedVariablesPerCharacter: BrewmastersBuddyDB
+BrewmastersBuddy.lua
