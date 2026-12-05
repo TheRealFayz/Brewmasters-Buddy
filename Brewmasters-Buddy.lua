@@ -112,11 +112,12 @@ end
 ----------------------------------------------------------------------
 
 -- Turn a GlobalStrings format string ("You feel %s.") into a Lua pattern.
+-- Anchored at both ends so only the whole message can match.
 local function ToPattern(s)
   s = string.gsub(s, "([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1")
   s = string.gsub(s, "%%s", ".+")
   s = string.gsub(s, "%%d", "%%d+")
-  return s
+  return "^" .. s .. "$"
 end
 
 -- Patterns built from the client's own strings (works on any locale).
@@ -139,15 +140,19 @@ end
 -- Returns a level (0-3) or nil if the message isn't about our drunk state.
 local function ParseMessage(msg)
   if not msg then return nil end
+  -- Other players' drunk messages ("Name seems drunk.", "Name drinks the X and
+  -- seems drunk.") are never about you, whoever they come from.
+  local m = string.lower(msg)
+  if string.find(m, "seems") then return nil end
   for i = 1, table.getn(patterns) do
     if string.find(msg, patterns[i].pat) then
       return patterns[i].level
     end
   end
   -- Fallback for English text, in case OctoWoW words things differently.
-  -- Only messages about "you" so other players' "X seems drunk" are ignored.
-  local m = string.lower(msg)
-  if not string.find(m, "^you") then return nil end
+  -- Only messages about you ("You are ...", "You feel ...", "You drink ...")
+  -- count. Anything that starts with another player's name is ignored.
+  if not string.find(m, "^you ") then return nil end
   if string.find(m, "smashed") then return SMASHED end
   if string.find(m, "sober") then return SOBER end
   if string.find(m, "drunk") then return DRUNK end
