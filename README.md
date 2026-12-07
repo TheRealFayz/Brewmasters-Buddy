@@ -10,6 +10,7 @@ Brewmaster's Buddy keeps track of how drunk you are and lets you know the moment
 - **Status indicator** – a small movable box showing your current drunk level: Sober, Tipsy, Drunk or Completely Smashed, colored from red to green. Anything below Completely Smashed is marked **NO XP**.
 - **Sobering alert** – when you drop out of Completely Smashed, a large pulsing warning appears in the middle of your screen and a sound plays.
 - **Smashed sound** – a sound plays when you reach Completely Smashed.
+- **Drunk sound** – a different sound plays when you climb to Drunk, the rung just below Completely Smashed.
 - **Combat warning** – if you enter combat while not Completely Smashed, you get warned right away.
 - **Reminders** – while you are not Completely Smashed, a short reminder repeats every 30 seconds (adjustable or off).
 - **Sobering countdown** – a bar under your status that slides down until you're expected to need another drink. It learns how long each drink keeps you smashed, and the timings are shared by all your characters.
@@ -39,6 +40,7 @@ Interface\AddOns\Brewmasters-Buddy\
     Sounds\
         Drunk.mp3
         No XP.mp3
+        Smashed.mp3
         Sober.mp3
 ```
 
@@ -62,6 +64,7 @@ Use `/bb` or `/brewbuddy`.
 | `/bb set <sober\|tipsy\|drunk\|smashed>` | Set your level by hand, for example after logging in |
 | `/bb test` | Preview the sobering alert |
 | `/bb testsmashed` | Preview the smashed sound |
+| `/bb testdrunk` | Preview the drunk sound |
 | `/bb testquest` | Preview the no-XP quest warning |
 | `/bb debug` | Print drunk-related system messages to chat |
 

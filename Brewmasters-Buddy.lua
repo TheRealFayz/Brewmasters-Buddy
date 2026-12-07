@@ -447,9 +447,10 @@ warn:SetScript("OnUpdate", function()
 end)
 
 local SOUND_DIR = "Interface\\AddOns\\Brewmasters-Buddy\\Sounds\\"
-local SOUND_SOBER = SOUND_DIR .. "Sober.mp3"   -- dropped out of Completely Smashed
-local SOUND_DRUNK = SOUND_DIR .. "Drunk.mp3"   -- reached Completely Smashed
-local SOUND_NOXP  = SOUND_DIR .. "No XP.mp3"   -- turned in a quest while not smashed
+local SOUND_SOBER   = SOUND_DIR .. "Sober.mp3"   -- dropped out of Completely Smashed
+local SOUND_DRUNK   = SOUND_DIR .. "Drunk.mp3"   -- climbed to Drunk, one rung below XP
+local SOUND_SMASHED = SOUND_DIR .. "Smashed.mp3" -- reached Completely Smashed
+local SOUND_NOXP    = SOUND_DIR .. "No XP.mp3"   -- turned in a quest while not smashed
 
 local function PlayAlert(file)
   if not db.sound then return end
@@ -680,7 +681,7 @@ local function SetLevel(new)
   if new == SMASHED then
     if old ~= SMASHED then
       smashedAt = GetTime()
-      PlayAlert(SOUND_DRUNK)
+      PlayAlert(SOUND_SMASHED)
       Print("|cff33ff33You are Completely Smashed. XP is flowing!|r")
     end
   else
@@ -699,6 +700,10 @@ local function SetLevel(new)
       ShowWarning("NO LONGER COMPLETELY SMASHED!", "You are " .. LEVEL_NAME[new] .. ". You will not earn XP. Drink up!")
       Print("|cffff3333You sobered up to " .. LEVEL_NAME[new] .. ". No XP until you are Completely Smashed again.|r")
       lastRemind = GetTime()
+    elseif new == DRUNK and old ~= DRUNK then
+      -- Tipsy, Drunk and Completely Smashed are separate rungs, so Drunk gets its own cue.
+      PlayAlert(SOUND_DRUNK)
+      Print("|cffffcc00You are Drunk. One rung to go before XP starts.|r")
     end
   end
   UpdateDisplay()
@@ -868,8 +873,11 @@ SlashCmdList["BREWBUDDY"] = function(msg)
   elseif cmd == "test" then
     ShowWarning("NO LONGER COMPLETELY SMASHED!", "This is a test of the Brewmaster's Buddy alert.")
   elseif cmd == "testsmashed" then
-    PlayAlert(SOUND_DRUNK)
+    PlayAlert(SOUND_SMASHED)
     Print("|cff33ff33(test) You are Completely Smashed. XP is flowing!|r")
+  elseif cmd == "testdrunk" then
+    PlayAlert(SOUND_DRUNK)
+    Print("|cffffcc00(test) You are Drunk. One rung to go before XP starts.|r")
   elseif cmd == "testquest" then
     ShowWarning("You got no XP for that because you were not Completely Smashed.", nil, SOUND_NOXP, 20)
   elseif cmd == "debug" then
@@ -891,7 +899,7 @@ SlashCmdList["BREWBUDDY"] = function(msg)
     Print("/bb booze - list learned booze timings")
     Print("/bb inn - show the nearest innkeeper")
     Print("/bb set <sober|tipsy|drunk|smashed> - set level by hand (e.g. after login)")
-    Print("/bb test | testsmashed | testquest - preview alerts")
+    Print("/bb test | testdrunk | testsmashed | testquest - preview alerts")
     Print("/bb debug - print drunk-related system messages")
   end
 end
